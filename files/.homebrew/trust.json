@@ -12,6 +12,7 @@
     "fluxcd/tap/flux",
     "getsentry/tools/sentry-cli",
     "loft-sh/tap/vcluster",
+    "mistertea/et/et",
     "siderolabs/tap/talosctl",
     "stass/tap/blew"
   ],
