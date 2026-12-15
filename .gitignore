@@ -4,4 +4,3 @@ files/.aws/config
 *.swp
 docs/**
 iterm2/
-files/.config/openlogi/*.lock
