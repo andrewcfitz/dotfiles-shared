@@ -524,6 +524,21 @@ fi
 # --- OpenLogi Dev ---
 if should_run OPENLOGI && [ "$(uname)" = "Darwin" ]; then
     log_section "OpenLogi Dev"
+    # The symlink pass links files/ by path, so the dev profile's config needs
+    # an explicit link to the same file the release app uses.
+    OPENLOGI_DEV_CONFIG="$HOME/.config/openlogi-dev/config.toml"
+    OPENLOGI_CONFIG_SRC="$SHARED_DIR/files/.config/openlogi/config.toml"
+    if [ "$(readlink "$OPENLOGI_DEV_CONFIG" 2>/dev/null)" = "$OPENLOGI_CONFIG_SRC" ]; then
+        log_skip "OpenLogi Dev config already linked"
+    else
+        mkdir -p "$(dirname "$OPENLOGI_DEV_CONFIG")"
+        if [ -f "$OPENLOGI_DEV_CONFIG" ] && [ ! -L "$OPENLOGI_DEV_CONFIG" ]; then
+            mv "$OPENLOGI_DEV_CONFIG" "$OPENLOGI_DEV_CONFIG.pre-link"
+            log_warn "Moved existing OpenLogi Dev config to $OPENLOGI_DEV_CONFIG.pre-link"
+        fi
+        ln -sfn "$OPENLOGI_CONFIG_SRC" "$OPENLOGI_DEV_CONFIG"
+        log_info "OpenLogi Dev config linked"
+    fi
     if "$SHARED_DIR/bin/openlogi-dev-install"; then
         log_info "OpenLogi Dev up to date"
     else
