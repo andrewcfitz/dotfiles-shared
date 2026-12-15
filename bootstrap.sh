@@ -364,6 +364,11 @@ if should_run HOMEBREW; then
     log_action "Processing removal Brewfiles..."
     brew_remove_bundle ~/.Brewfile.remove
     brew_remove_bundle ~/.Brewfile.shared.remove
+    RUSTUP="$(brew --prefix rustup)/bin/rustup"
+    if [ -x "$RUSTUP" ] && ! "$RUSTUP" toolchain list | grep -q '^stable'; then
+        log_action "Installing the stable Rust toolchain..."
+        "$RUSTUP" default stable || log_warn "rustup default stable failed (continuing)"
+    fi
     log_action "Cleaning up old versions..."
     brew cleanup
     log_info "Homebrew packages up to date"

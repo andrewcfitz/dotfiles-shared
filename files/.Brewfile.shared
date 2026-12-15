@@ -39,6 +39,8 @@ brew "msedit"
 brew "git-filter-repo"
 brew "node"
 brew "uv"
+# Keg-only; bootstrap installs the stable toolchain and .zshrc.shared adds it to PATH
+brew "rustup"
 brew "lazygit"
 brew "iperf3"
 brew "watch"

@@ -4,6 +4,7 @@ export PATH="$PATH:$HOME/.dotnet/tools"
 export PATH="$PATH:$HOME/workspace/dotfiles/shared/bin"
 export PATH="$PATH:$HOME/.local/bin"
 export PATH="$HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin:$PATH"
+export PATH="$HOMEBREW_PREFIX/opt/rustup/bin:$PATH:$HOME/.cargo/bin"
 
 export AWS_PAGER=""
 
