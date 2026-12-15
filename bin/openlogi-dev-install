@@ -35,10 +35,11 @@ esac
 
 [ "$(uname)" = "Darwin" ] || { echo "OpenLogi Dev is macOS-only" >&2; exit 1; }
 
-if ! command -v cargo >/dev/null 2>&1; then
-  PATH="$(brew --prefix rustup)/bin:$PATH"
-  command -v cargo >/dev/null 2>&1 || { echo "cargo not found; install rustup first" >&2; exit 1; }
-fi
+# Prefer rustup so rust-toolchain.toml is honored over a stale cargo on PATH
+# (e.g. MacPorts).
+RUSTUP_BIN="$(brew --prefix rustup 2>/dev/null)/bin"
+[ -x "$RUSTUP_BIN/cargo" ] || { echo "rustup not found; run: brew install rustup" >&2; exit 1; }
+PATH="$RUSTUP_BIN:$PATH"
 
 DEVELOPER_DIR_PATH="$(xcode-select -p)"
 case "$DEVELOPER_DIR_PATH" in
@@ -58,14 +59,29 @@ fi
 
 WORKTREE="$REPO_DIR/$BRANCH"
 if [ ! -d "$WORKTREE" ]; then
-  echo "No worktree at $WORKTREE. Create it for branch '$BRANCH', or set OPENLOGI_DEV_BRANCH." >&2
-  exit 1
+  git -C "$REPO_DIR" fetch origin "$BRANCH" >/dev/null 2>&1 || true
+  if git -C "$REPO_DIR" show-ref --verify --quiet "refs/heads/$BRANCH"; then
+    git -C "$REPO_DIR" worktree add "$WORKTREE" "$BRANCH"
+  elif git -C "$REPO_DIR" show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+    git -C "$REPO_DIR" worktree add --track -b "$BRANCH" "$WORKTREE" "origin/$BRANCH"
+  else
+    echo "Branch '$BRANCH' not found locally or on origin. Set OPENLOGI_DEV_BRANCH." >&2
+    exit 1
+  fi
 fi
 
 COMMIT="$(git -C "$WORKTREE" rev-parse HEAD)"
 if [ "$FORCE" -eq 0 ] && [ -d "$APP" ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$COMMIT" ]; then
   echo "OpenLogi Dev already at $BRANCH@${COMMIT:0:8}"
   exit 0
+fi
+
+# Sign by hash: xtask signs by name, which codesign rejects as ambiguous
+# when the keychain holds two certs with the same name.
+if [ -z "${OPENLOGI_LOCAL_CODESIGN_IDENTITY:-}" ]; then
+  OPENLOGI_LOCAL_CODESIGN_IDENTITY="$(security find-identity -v -p codesigning \
+    | awk '/"Apple Development:/ { print $2; exit }')"
+  export OPENLOGI_LOCAL_CODESIGN_IDENTITY
 fi
 
 echo "Building OpenLogi Dev from $BRANCH@${COMMIT:0:8}..."
