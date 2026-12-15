@@ -44,6 +44,7 @@ Options:
   --claude          Install Claude Code
   --iterm           Install iTerm2 AI plugin
   --tmux            Install TPM and tmux plugins
+  --openlogi        Build and install OpenLogi Dev from the fork (macOS)
   --local           Run repo-local bootstrap.local.sh if present
 
 Examples:
@@ -66,6 +67,7 @@ RUN_ET=0
 RUN_CLAUDE=0
 RUN_ITERM=0
 RUN_TMUX=0
+RUN_OPENLOGI=0
 RUN_LOCAL=0
 RUN_ALL=1
 
@@ -83,6 +85,7 @@ for arg in "$@"; do
         --claude)      RUN_CLAUDE=1;    RUN_ALL=0 ;;
         --iterm)       RUN_ITERM=1;     RUN_ALL=0 ;;
         --tmux)        RUN_TMUX=1;      RUN_ALL=0 ;;
+        --openlogi)    RUN_OPENLOGI=1;  RUN_ALL=0 ;;
         --local)       RUN_LOCAL=1;     RUN_ALL=0 ;;
         *) echo "Unknown option: $arg" >&2; echo "Run '$(basename "$0") --help' for usage." >&2; exit 1 ;;
     esac
@@ -516,6 +519,16 @@ if should_run TMUX; then
     "$TPM_DIR/bin/install_plugins"
     [ "$STARTED_TMUX" -eq 1 ] && tmux kill-session -t _bootstrap_tpm >/dev/null 2>&1 || true
     log_info "tmux plugins up to date"
+fi
+
+# --- OpenLogi Dev ---
+if should_run OPENLOGI && [ "$(uname)" = "Darwin" ]; then
+    log_section "OpenLogi Dev"
+    if "$SHARED_DIR/bin/openlogi-dev-install"; then
+        log_info "OpenLogi Dev up to date"
+    else
+        log_warn "OpenLogi Dev install failed (continuing)"
+    fi
 fi
 
 # --- Repo-local hook ---
