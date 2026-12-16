@@ -6,7 +6,7 @@ set -euo pipefail
 REPO_URL="${OPENLOGI_DEV_REPO:-git@github.com:andrewcfitz/OpenLogi.git}"
 UPSTREAM_URL="https://github.com/AprilNEA/OpenLogi.git"
 REPO_DIR="${OPENLOGI_DEV_DIR:-$HOME/workspace/openlogi}"
-BRANCH="${OPENLOGI_DEV_BRANCH:-g502x-wired-layout}"
+BRANCH="${OPENLOGI_DEV_BRANCH:-personal-build}"
 APP="/Applications/OpenLogi Dev.app"
 BUNDLE_ID="org.openlogi.openlogi-dev"
 STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/openlogi-dev/installed-commit"
@@ -19,7 +19,7 @@ Build OpenLogi from $REPO_DIR/$BRANCH and install it as "$APP".
 Skips the build when the installed app already matches the branch's commit.
 
 Environment:
-  OPENLOGI_DEV_BRANCH  worktree/branch to build (default: g502x-wired-layout)
+  OPENLOGI_DEV_BRANCH  worktree/branch to build (default: personal-build)
   OPENLOGI_DEV_DIR     bare-repo root (default: ~/workspace/openlogi)
   OPENLOGI_DEV_REPO    clone URL when the repo is missing (default: the fork)
 EOF
