@@ -341,6 +341,22 @@ if should_run SYMLINKS; then
         log_skip "No Firefox profiles yet; launch Firefox and rerun --symlinks"
     fi
 
+    # The dev profile reads ~/.config/openlogi-dev, which the files/ pass
+    # doesn't cover, so link it to the same config the release app uses.
+    OPENLOGI_DEV_CONFIG="$HOME/.config/openlogi-dev/config.toml"
+    OPENLOGI_CONFIG_SRC="$SHARED_DIR/files/.config/openlogi/config.toml"
+    if [ "$(readlink "$OPENLOGI_DEV_CONFIG" 2>/dev/null)" = "$OPENLOGI_CONFIG_SRC" ]; then
+        log_skip "OpenLogi Dev config already linked"
+    else
+        mkdir -p "$(dirname "$OPENLOGI_DEV_CONFIG")"
+        if [ -f "$OPENLOGI_DEV_CONFIG" ] && [ ! -L "$OPENLOGI_DEV_CONFIG" ]; then
+            mv "$OPENLOGI_DEV_CONFIG" "$OPENLOGI_DEV_CONFIG.pre-link"
+            log_warn "Moved existing OpenLogi Dev config to $OPENLOGI_DEV_CONFIG.pre-link"
+        fi
+        ln -sfn "$OPENLOGI_CONFIG_SRC" "$OPENLOGI_DEV_CONFIG"
+        log_info "OpenLogi Dev config linked"
+    fi
+
     log_info "Symlinks up to date"
 fi
 
